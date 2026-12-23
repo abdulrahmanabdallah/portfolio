@@ -2115,8 +2115,9 @@ html[dir="rtl"] .marquee__track{animation-direction:reverse}
 }
 
 /* ===================== hanging ID badge ===================== */
-.badge{position:absolute;inset-block-start:calc(var(--nav-h) - .5rem);inset-inline-end:clamp(1.5rem,6vw,6rem);width:13.5rem;height:36rem;z-index:6;display:none;pointer-events:none}
-@media (min-width:900px){.badge{display:block}}
+.badge{position:absolute;top:calc(var(--nav-h) - .5rem);right:clamp(1.5rem,6vw,6rem);left:auto;width:13.5rem;height:36rem;z-index:6;display:block;pointer-events:none}
+.badge__card{right:auto}
+
 .badge__pivot{position:absolute;top:0;left:50%;width:0;height:0;transform-origin:50% 0;will-change:transform}
 .badge__strap{position:absolute;top:6px;left:50%;translate:-50% 0;width:16px;height:var(--strap,12.5rem);border-radius:3px;background:linear-gradient(180deg,#0a1c3f,#0049AF 55%,#003a8f);box-shadow:inset 0 0 0 1px #ffffff1a,0 6px 18px -8px #000}
 .badge__strap::after{content:"";position:absolute;inset:0;border-radius:3px;background:repeating-linear-gradient(180deg,#ffffff12 0 2px,#0000 2px 7px)}
@@ -2131,3 +2132,28 @@ html[dir="rtl"] .marquee__track{animation-direction:reverse}
 
 .badge__ring{position:absolute;top:0;left:50%;translate:-50% 0;width:22px;height:10px;border-radius:6px;border:2px solid #9aa4bd;border-bottom-color:transparent;box-shadow:0 1px 0 #ffffff10}
 .badge__strap{box-shadow:inset 0 0 0 1px #ffffff1f,0 8px 22px -12px #000}
+
+/* phone: a smaller badge in the same top-right corner, with the hero name given room */
+@media (max-width:900px){
+  .badge{top:calc(var(--nav-h) - .35rem);right:.55rem;width:7rem;height:14rem;--strap:4.6rem}
+  .badge__strap{width:9px;height:4.6rem}
+  .badge__ring{width:15px;height:7px;border-width:1.5px}
+  .badge__clip{width:22px;height:10px;top:calc(4.6rem - 5px)}
+  .badge__card{top:calc(4.6rem + 4px);width:7rem;padding:8px 7px 10px;border-radius:10px;gap:5px}
+  .badge__hole{width:26px;height:4px}
+  .badge__photo{width:3rem;height:3rem}
+  .badge__name{font-size:.62rem;line-height:1.25}
+  .badge__role{font-size:.44rem;letter-spacing:.06em}
+  [lang="ar"] .badge__role{font-size:.5rem}
+  .hero__name{padding-right:7.4rem}
+  .hero__intro,.hero__where{padding-right:7.4rem}
+  [dir="rtl"] .hero__name{padding-right:7.4rem;padding-left:0}
+  [lang="ar"] .hero__name{font-size:clamp(1.9rem,11.6vw,4.4rem)}
+  [lang="en"] .hero__name{font-size:clamp(1.5rem,8.9vw,3.5rem)}
+  [lang="ar"] .hero__role{font-size:1rem}
+  [lang="en"] .hero__role{font-size:.98rem}
+}
+@media (max-width:400px){
+  [lang="ar"] .hero__name{font-size:clamp(1.8rem,11.2vw,4rem)}
+  [lang="en"] .hero__name{font-size:clamp(1.4rem,8.5vw,3.2rem)}
+}
