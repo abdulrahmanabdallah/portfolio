@@ -240,8 +240,10 @@
   }
   const btn = document.getElementById('langBtn');
   if (btn) btn.addEventListener('click', () => {
-    const shown = renderedLang();
-    lang = shown === 'en' ? 'ar' : 'en';
+    // A click always flips the page's language; the label is then read back from
+    // what is actually rendered, so the two can never disagree.
+    const state = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar';
+    lang = state === 'en' ? 'ar' : 'en';
     apply(lang);
     syncLabel();
   });
