@@ -100,7 +100,7 @@
     "لينك تجربة": "A preview link",
     "نسخة عربي وإنجليزي": "Arabic and English",
     "كود على GitHub": "Code on GitHub",
-    "mnsatk و Dai Web الاتنين على Vercel.": "mnsatk and Dai Web both run on Vercel.",
+    "mnsatk و Dai Web على Vercel، وSeed El-Balad على دومينه الخاص.": "mnsatk and Dai Web run on Vercel, and Seed El-Balad on its own domain.",
     "الاختبار والنشر": "Test & launch",
     "بنجرب على موبايل وديسكتوب، وبعدين النشر على دومين باسمك.": "We test on mobile and desktop, then launch on a domain in your name.",
     "لينك لايف": "A live link",
