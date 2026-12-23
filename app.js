@@ -3,7 +3,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const RTL = document.documentElement.dir === 'rtl';
+  const isRTL = () => document.documentElement.dir === 'rtl';
+  const RTL = isRTL();
 
   gsap.registerPlugin(ScrollTrigger);
   gsap.defaults({ ease: 'expo.out', duration: 1.1 });
@@ -82,7 +83,8 @@
 
   /* ---------- manifesto: pinned statement reveal ---------- */
   const statement = $('#statement');
-  if (statement && !reduce) {
+  function initStatement() {
+    if (!statement || reduce) return;
     const words = statement.textContent.trim().split(/\s+/);
     statement.innerHTML = words.map((w) => '<span class="w">' + w + '</span>').join(' ');
     const wEls = $$('.w', statement);
@@ -91,11 +93,19 @@
       color: 'rgba(238,240,248,1)', stagger: 0.4, ease: 'none',
       scrollTrigger: { trigger: '.manifesto', start: 'top 65%', end: 'bottom 80%', scrub: 0.6 }
     });
+  }
+  initStatement();
+  if (statement && !reduce) {
     gsap.from('.manifesto__note', {
       y: 40, opacity: 0, stagger: 0.15,
       scrollTrigger: { trigger: '.manifesto__notes', start: 'top 85%' }
     });
   }
+  document.addEventListener('dai:lang', () => {
+    ScrollTrigger.getAll().forEach((t) => { if (t.trigger && t.trigger.closest && t.trigger.closest('.manifesto')) t.kill(); });
+    initStatement();
+    setTimeout(() => ScrollTrigger.refresh(), 120);
+  });
 
   /* ---------- marquee ---------- */
   const marqueeTweens = [];
@@ -125,14 +135,14 @@
     const now = $('#workNow');
     const bar = $('#workBar');
     let i = 0;
-    const sign = RTL ? 1 : -1;
+    const sign = () => (isRTL() ? 1 : -1);
     const apply = () => {
       const w = items[0].getBoundingClientRect().width;
-      gsap.to(track, { x: sign * i * w, duration: 0.9, ease: 'expo.out' });
+      gsap.to(track, { x: sign() * i * w, duration: 0.9, ease: 'expo.out' });
       items.forEach((it, n) => { it.toggleAttribute('inert', n !== i); it.setAttribute('aria-hidden', n !== i ? 'true' : 'false'); });
       dots.forEach((d, n) => d.setAttribute('aria-current', n === i ? 'true' : 'false'));
       if (now) now.textContent = String(i + 1).padStart(2, '0');
-      if (bar) gsap.to(bar, { scaleX: (i + 1) / items.length, duration: 0.6, ease: 'expo.out', transformOrigin: RTL ? 'right' : 'left' });
+      if (bar) gsap.to(bar, { scaleX: (i + 1) / items.length, duration: 0.6, ease: 'expo.out', transformOrigin: isRTL() ? 'right' : 'left' });
       items.forEach((it, n) => {
         if (n !== i) { const v = $('video', it); if (v && !v.paused) { v.pause(); v.removeAttribute('controls'); } }
       });
@@ -147,13 +157,13 @@
     vp && vp.addEventListener('pointerup', (e) => {
       if (sx === null) return;
       const dx = e.clientX - sx; sx = null;
-      if (Math.abs(dx) > 60) go(i + (dx > 0 ? (RTL ? 1 : -1) : (RTL ? -1 : 1)));
+      if (Math.abs(dx) > 60) go(i + (dx > 0 ? (isRTL() ? 1 : -1) : (isRTL() ? -1 : 1)));
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') go(i + (RTL ? -1 : 1));
-      if (e.key === 'ArrowLeft') go(i + (RTL ? 1 : -1));
+      if (e.key === 'ArrowRight') go(i + (isRTL() ? -1 : 1));
+      if (e.key === 'ArrowLeft') go(i + (isRTL() ? 1 : -1));
     });
-    window.addEventListener('resize', () => { const w = items[0].getBoundingClientRect().width; gsap.set(track, { x: sign * i * w }); });
+    window.addEventListener('resize', () => { const w = items[0].getBoundingClientRect().width; gsap.set(track, { x: sign() * i * w }); });
     apply();
     gsap.from('.work__item:first-child .work__frame', {
       y: 70, opacity: 0, duration: 1.4,
