@@ -1055,6 +1055,14 @@ html[lang="ar"] .contact h2 {
   }
 }
 
+@media (max-width: 480px) {
+  .hero__eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    gap: 6px 12px;
+  }
+}
+
 @media (max-width: 400px) {
   body {
     font-size: 1rem;
