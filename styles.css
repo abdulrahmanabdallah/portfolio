@@ -2082,3 +2082,34 @@ html[dir="rtl"] .marquee__track{animation-direction:reverse}
 /* Arabic hero lines: no per-character splitting (breaks the cursive joins) */
 [dir="rtl"] .hero__line{overflow:clip;display:block}
 
+
+/* ===================== phone-first hero (<=860px) ===================== */
+@media (max-width:860px){
+  .hero{min-height:0;display:block;padding:calc(var(--nav-h) + 1.25rem) var(--gutter) 2.25rem}
+  .hero__stage{position:static;inset:auto;display:block;margin-block:.5rem 0}
+  .hero__lit,.hero__flood{display:none}
+  .hero__whisper{display:none}
+  .hero__name{padding-inline:0;display:block;text-align:center}
+  .hero__line{white-space:normal;overflow:visible;padding-block:.05em;text-align:center}
+  [lang="ar"] .hero__name{font-size:clamp(2.4rem,15vw,5.4rem);line-height:1.24}
+  [lang="en"] .hero__name{font-size:clamp(1.8rem,11.4vw,4.2rem);line-height:1.04;letter-spacing:-.035em}
+  .hero__name--dark{color:var(--bone);-webkit-text-stroke:0}
+  .hero__meta{display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem;align-items:start;margin-block-start:1.5rem}
+  .hero__intro{gap:.55rem}
+  [lang="ar"] .hero__title{font-size:.72rem;letter-spacing:.04em}
+  [lang="en"] .hero__title{font-size:.72rem;letter-spacing:.12em}
+  .hero__role{font-size:1.05rem;max-width:none}
+  .hero__where{font-size:.95rem;max-width:none}
+  .hero__actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;margin-block-start:.25rem}
+  .hero__actions .btn{width:100%;justify-content:center}
+  .hero__hint{position:static;translate:none;bottom:auto;top:auto;margin-block-start:1.5rem;justify-content:center}
+  .nav__bar{gap:.75rem}
+  .nav__brand span{display:none}
+  .nav__brand{flex:none}
+  .nav__toggle{padding-inline:.5rem}
+}
+@media (max-width:400px){
+  .nav__toggle-text{display:none}
+  [lang="ar"] .hero__name{font-size:clamp(2.2rem,14.2vw,4.6rem)}
+  [lang="en"] .hero__name{font-size:clamp(1.7rem,10.9vw,3.9rem)}
+}
