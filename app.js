@@ -1,289 +1,333 @@
-/* Portfolio — language toggle, scroll reveal, small UI bits. No dependencies. */
+/* DAi portfolio — motion layer (GSAP + ScrollTrigger + Lenis) */
 (function () {
-  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RTL = document.documentElement.dir === 'rtl';
 
-  var I18N = {
-    ar: {
-      "doc.title": "عبدالرحمن عبدالله | Technical Lead · Programmer",
-      "doc.desc": "بورتفوليو عبدالرحمن عبدالله: مواقع ومتاجر إلكترونية، ميديا باينج، وفيديو وموشن. شغل حقيقي طالع لايف.",
-      "brand.name": "عبدالرحمن عبدالله",
-      "nav.work": "الشغل",
-      "nav.about": "عني",
-      "nav.services": "الخدمات",
-      "nav.contact": "تواصل",
-      "status.available": "متاح للشغل",
-      "hero.role1": "TECHNICAL LEAD",
-      "hero.role2": "PROGRAMMER",
-      "hero.role3": "MEDIA BUYER",
-      "hero.first": "عبدالرحمن",
-      "hero.last": "عبدالله",
-      "hero.statement": "ببني المواقع والمتاجر، وأشغّل الإعلانات، وأعمل الفيديو. من الفكرة لحد ما الحاجة تطلع لايف.",
-      "hero.cta1": "ابدأ مشروع",
-      "hero.cta2": "شوف الشغل",
-      "hero.meta1": "مصر · شغل ريموت",
-      "hero.meta2": "عربي وإنجليزي",
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.defaults({ ease: 'expo.out', duration: 1.1 });
 
-      "about.label": "عني",
-      "about.title": "بمسك المشروع من أوله لآخره.",
-      "about.f.name": "الاسم",
-      "about.v.name": "عبدالرحمن عبدالله",
-      "about.f.role": "الدور",
-      "about.f.brand": "البراند",
-      "about.f.focus": "التخصص",
-      "about.v.focus": "مواقع ومتاجر · ميديا باينج · فيديو",
-      "about.f.lang": "اللغة",
-      "about.v.lang": "عربي وإنجليزي",
-      "about.f.work": "طريقة الشغل",
-      "about.v.work": "ريموت",
-      "about.p1": "أنا عبدالرحمن عبدالله. بشتغل Technical Lead وبرمجة: أرتّب المعمارية، أكتب الكود، أقسّم الشغل على الفريق، وأراجع لحد ما الحاجة تطلع صح.",
-      "about.p2": "وبجانب البرمجة بشتغل ميديا باينج: إعلانات فيسبوك وإنستجرام، من بناء الحملة للاستهداف لقراءة الأرقام. الحاجتين بيكمّلوا بعض. المتجر اللي شكله حلو ومفيش حد بيوصله مش هيفتح.",
-      "about.p3": "وبعمل فيديو وموشن: إعلانات، فيديوهات شرح، وحلقات يوتيوب، من السكريبت والتعليق الصوتي للمونتاج. الشغل اللي تحت بيوضح الفرق.",
-
-      "work.label": "مشاريع مختارة",
-      "work.title": "شغل حقيقي، وشغّال دلوقتي.",
-      "work.intro": "مشاريع اتبنت وطلعت لايف. دوس على أي واحد تشوفه بنفسك.",
-      "w1.cat": "منصة تعليمية",
-      "w1.title": "منصتك: منصة كورسات",
-      "w1.desc": "منصة كورسات لمدرس كيمياء: صفحة تعريف، صفحة كورس، داشبورد للطالب، وداشبورد للمدرس. الاشتراك بكود تفعيل، من غير فيزا ولا محفظة إلكترونية.",
-      "w1.link": "شوف المنصة",
-      "w2.cat": "موقع براند",
-      "w2.title": "Dai Web: موقع الخدمات",
-      "w2.desc": "موقع صفحة واحدة لبراند DAi: بناء المتاجر، إدارة الإعلانات، الفيديو، والهوية. عربي RTL، من غير أي framework، وبيحمّل بسرعة.",
-      "w2.link": "شوف الموقع",
-
-      "video.label": "فيديو وموشن",
-      "video.title": "فيديو اتعمل من الصفر.",
-      "video.intro": "سكريبت، تعليق صوتي، مونتاج وموشن، لإعلانات وحلقات.",
-      "v1.kind": "إعلان",
-      "v1.title": "إعلان موقع DAi",
-      "v1.desc": "إعلان رأسي لموقع DAi: ألوان البراند، خلفية شبكة، تعليق صوتي، ومن غير موسيقى.",
-      "v2.kind": "فيديو تعريفي",
-      "v2.title": "Technical Lead",
-      "v2.desc": "الفكرة تبقى نود، النظام يتبني، المعمارية تترتب (Client / API / Data)، والبايبلاين يبقى أخضر و SHIPPED.",
-      "v3.kind": "حلقة",
-      "v3.title": "جوّه اللعبة: حلقة",
-      "v3.desc": "حلقة من سلسلة جوّه اللعبة: شرح أعمال وتسويق بالمصري، مونتاج وموشن كامل.",
-      "v3.link": "القناة على يوتيوب",
-
-      "services.label": "الخدمات",
-      "services.title": "أقدر أعمل إيه ليك.",
-      "s1.title": "مواقع ومتاجر إلكترونية",
-      "s1.desc": "موقع تعريفي أو متجر أونلاين: تصميم، بناء، دومين خاص، وسرعة على الموبايل. عربي وإنجليزي.",
-      "s2.title": "ميديا باينج",
-      "s2.desc": "إدارة إعلانات فيسبوك وإنستجرام: بناء الحملة، الاستهداف، المتابعة، وتحسين التكلفة على الأرقام مش على الإحساس.",
-      "s3.title": "فيديو وموشن",
-      "s3.desc": "إعلانات، فيديوهات شرح، وحلقات: سكريبت، تعليق صوتي، مونتاج، وموشن جرافيك.",
-
-      "process.label": "طريقة الشغل",
-      "p1.title": "نفهم",
-      "p1.desc": "بنحدد مين العميل، إيه اللي لازم يطلع الأول، وإيه اللي ممكن يستنى.",
-      "p2.title": "نبني",
-      "p2.desc": "شغل على مراحل، وبتشوف كل خطوة قبل اللي بعدها.",
-      "p3.title": "نسلّم",
-      "p3.desc": "الكود والحسابات بتبقى بتاعتك، وبنفضل موجودين للتعديلات.",
-
-      "contact.title": "عايز تبدأ مشروع؟",
-      "contact.desc": "ابعتلي على واتساب وقوللي إيه اللي في دماغك: موقع، متجر، إعلانات، أو فيديو.",
-      "contact.wa": "كلّمني على واتساب",
-      "contact.mail": "ابعت إيميل",
-      "contact.copy": "انسخ الإيميل",
-      "contact.copied": "اتنسخ",
-      "lang.label": "EN"
-    },
-
-    en: {
-      "doc.title": "Abdulrahman Abdullah | Technical Lead · Programmer",
-      "doc.desc": "Abdulrahman Abdullah: websites and online stores, media buying, and video/motion. Real work, live.",
-      "brand.name": "Abdulrahman Abdullah",
-      "nav.work": "Work",
-      "nav.about": "About",
-      "nav.services": "Services",
-      "nav.contact": "Contact",
-      "status.available": "Available for work",
-      "hero.role1": "TECHNICAL LEAD",
-      "hero.role2": "PROGRAMMER",
-      "hero.role3": "MEDIA BUYER",
-      "hero.first": "Abdulrahman",
-      "hero.last": "Abdullah",
-      "hero.statement": "I build websites and stores, run the ads, and make the video. From the idea until the thing is live.",
-      "hero.cta1": "Start a project",
-      "hero.cta2": "See the work",
-      "hero.meta1": "Egypt · Remote",
-      "hero.meta2": "Arabic & English",
-
-      "about.label": "About",
-      "about.title": "I take a project from start to finish.",
-      "about.f.name": "Name",
-      "about.v.name": "Abdulrahman Abdullah",
-      "about.f.role": "Role",
-      "about.f.brand": "Brand",
-      "about.f.focus": "Focus",
-      "about.v.focus": "Websites & stores · Media buying · Video",
-      "about.f.lang": "Languages",
-      "about.v.lang": "Arabic & English",
-      "about.f.work": "Working",
-      "about.v.work": "Remote",
-      "about.p1": "I'm Abdulrahman Abdullah. I work as a Technical Lead and programmer: shaping the architecture, writing the code, splitting the work across the team, and reviewing until it ships right.",
-      "about.p2": "Alongside the code I do media buying: Facebook and Instagram ads, from building the campaign and targeting to reading the numbers. The two feed each other: a beautiful store nobody reaches won't sell.",
-      "about.p3": "And I make video and motion: ads, explainers and YouTube episodes, from script and voiceover through to the edit. The work below shows the difference.",
-
-      "work.label": "Selected work",
-      "work.title": "Real work, live right now.",
-      "work.intro": "Projects built and shipped. Open any of them and see for yourself.",
-      "w1.cat": "Education platform",
-      "w1.title": "Mnsatk: course platform",
-      "w1.desc": "A course platform for a chemistry teacher: landing page, course page, student dashboard and teacher dashboard. Access by activation code, with no card and no wallet.",
-      "w1.link": "Visit the platform",
-      "w2.cat": "Brand site",
-      "w2.title": "Dai Web: services site",
-      "w2.desc": "A one-page site for the DAi brand: store building, ad management, video and identity. Arabic RTL, no framework, and it loads fast.",
-      "w2.link": "Visit the site",
-
-      "video.label": "Video & motion",
-      "video.title": "Video made from scratch.",
-      "video.intro": "Script, voiceover, edit and motion, for ads and episodes.",
-      "v1.kind": "Ad",
-      "v1.title": "DAi website ad",
-      "v1.desc": "A vertical ad for the DAi site: brand colours, grid background, voiceover, no music.",
-      "v2.kind": "Explainer",
-      "v2.title": "Technical Lead",
-      "v2.desc": "The idea becomes a node, the system gets built, the architecture lines up (Client / API / Data), and the pipeline goes green and SHIPPED.",
-      "v3.kind": "Episode",
-      "v3.title": "Jowa El-Le3ba: episode",
-      "v3.desc": "An episode from the Jowa El-Le3ba series: business and marketing explained in Egyptian Arabic, fully edited with motion.",
-      "v3.link": "The channel on YouTube",
-
-      "services.label": "Services",
-      "services.title": "What I can do for you.",
-      "s1.title": "Websites & online stores",
-      "s1.desc": "A company site or an online store: design, build, your own domain, and fast on mobile. Arabic and English.",
-      "s2.title": "Media buying",
-      "s2.desc": "Facebook and Instagram ad management: campaign build, targeting, monitoring, and cost tuned on the numbers, not on a feeling.",
-      "s3.title": "Video & motion",
-      "s3.desc": "Ads, explainers and episodes: script, voiceover, edit and motion graphics.",
-
-      "process.label": "How I work",
-      "p1.title": "Understand",
-      "p1.desc": "We settle who it's for, what has to ship first, and what can wait.",
-      "p2.title": "Build",
-      "p2.desc": "Work in stages, and you see each step before the next one starts.",
-      "p3.title": "Hand over",
-      "p3.desc": "The code and the accounts are yours, and I stay around for changes.",
-
-      "contact.title": "Want to start something?",
-      "contact.desc": "Message me on WhatsApp and tell me what's on your mind: a site, a store, ads, or a video.",
-      "contact.wa": "Message me on WhatsApp",
-      "contact.mail": "Send an email",
-      "contact.copy": "Copy the email",
-      "contact.copied": "Copied",
-      "lang.label": "عربي"
-    }
+  /* ---------- smooth scroll ---------- */
+  let lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 1, touchMultiplier: 1.6 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+  const scrollTo = (target) => {
+    if (lenis) lenis.scrollTo(target, { offset: -70 });
+    else if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'smooth' });
+    else $(target) && $(target).scrollIntoView({ behavior: 'smooth' });
   };
+  $$('a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const id = a.getAttribute('href');
+      if (!id || id === '#') return;
+      const el = $(id);
+      if (!el) return;
+      e.preventDefault();
+      closeMenu();
+      scrollTo(el);
+    });
+  });
 
-  var root = document.documentElement;
-  var nodes = document.querySelectorAll("[data-t]");
-  var langBtn = document.getElementById("lang");
-  var metaDesc = document.querySelector('meta[name="description"]');
-  var ogTitle = document.querySelector('meta[property="og:title"]');
-  var ogDesc = document.querySelector('meta[property="og:description"]');
+  /* ---------- preloader ---------- */
+  const pre = $('#preloader');
+  const preCount = $('#preCount');
+  const heroChars = $$('.hero__name--dark .hero__line');
+  const heroRise = $$('.hero__rise');
 
-  function apply(lang) {
-    var dict = I18N[lang] || I18N.ar;
-    root.setAttribute("lang", lang);
-    root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+  gsap.set(heroChars, { yPercent: 108, opacity: 0 });
+  gsap.set(heroRise, { y: 26, opacity: 0 });
 
-    for (var i = 0; i < nodes.length; i++) {
-      var key = nodes[i].getAttribute("data-t");
-      var value = dict[key];
-      if (value) nodes[i].textContent = value;
-    }
+  function intro() {
+    const tl = gsap.timeline();
+    tl.to({ v: 0 }, {
+      v: 100, duration: 1.15, ease: 'power2.inOut',
+      onUpdate() { if (preCount) preCount.textContent = String(Math.round(this.targets()[0].v)); }
+    })
+    .add(() => pre && pre.classList.add('is-done'))
+    .to(heroChars, { yPercent: 0, opacity: 1, duration: 1.4, stagger: 0.028, ease: 'expo.out' }, '-=0.55')
+    .to(heroRise, { y: 0, opacity: 1, duration: 1.2, stagger: 0.09 }, '-=0.9');
+  }
+  if (reduce) { pre && pre.classList.add('is-done'); gsap.set([heroChars, heroRise], { clearProps: 'all' }); }
+  else if (document.fonts) { document.fonts.ready.then(intro); }
+  else { intro(); }
 
-    if (dict["doc.title"]) document.title = dict["doc.title"];
-    if (metaDesc && dict["doc.desc"]) metaDesc.setAttribute("content", dict["doc.desc"]);
-    if (ogTitle && dict["doc.title"]) ogTitle.setAttribute("content", dict["doc.title"]);
-    if (ogDesc && dict["doc.desc"]) ogDesc.setAttribute("content", dict["doc.desc"]);
-
-    if (langBtn) {
-      langBtn.textContent = dict["lang.label"];
-      langBtn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل للعربية");
-    }
-
-    var copyBtn = document.getElementById("copy");
-    if (copyBtn) copyBtn.textContent = dict["contact.copy"];
+  /* ---------- hero spotlight ---------- */
+  const stage = $('#heroStage');
+  if (stage) {
+    const move = (x, y) => {
+      const r = stage.getBoundingClientRect();
+      const px = ((x - r.left) / r.width) * 100;
+      const py = ((y - r.top) / r.height) * 100;
+      stage.style.setProperty('--lx', px + '%');
+      stage.style.setProperty('--ly', py + '%');
+    };
+    window.addEventListener('pointermove', (e) => move(e.clientX, e.clientY), { passive: true });
+    stage.style.setProperty('--lr', window.innerWidth < 760 ? '150px' : '280px');
   }
 
-  var stored = null;
-  try {
-    stored = localStorage.getItem("lang");
-  } catch (e) {}
-  var param = new URLSearchParams(location.search).get("lang");
-  var initial = param === "en" || param === "ar" ? param : stored === "en" || stored === "ar" ? stored : "ar";
-  apply(initial);
+  /* ---------- hero scroll out ---------- */
+  gsap.to('.hero__stage', {
+    yPercent: -14, scale: 0.96, opacity: 0.15,
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+  });
+  gsap.to('.hero__meta', {
+    y: -60, opacity: 0,
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true }
+  });
 
-  if (langBtn) {
-    langBtn.addEventListener("click", function () {
-      var next = root.getAttribute("lang") === "ar" ? "en" : "ar";
-      apply(next);
-      try {
-        localStorage.setItem("lang", next);
-      } catch (e) {}
+  /* ---------- manifesto: pinned statement reveal ---------- */
+  const statement = $('#statement');
+  if (statement && !reduce) {
+    const words = statement.textContent.trim().split(/\s+/);
+    statement.innerHTML = words.map((w) => '<span class="w">' + w + '</span>').join(' ');
+    const wEls = $$('.w', statement);
+    gsap.set(wEls, { color: 'rgba(238,240,248,.16)' });
+    gsap.to(wEls, {
+      color: 'rgba(238,240,248,1)', stagger: 0.4, ease: 'none',
+      scrollTrigger: { trigger: '.manifesto', start: 'top 65%', end: 'bottom 80%', scrub: 0.6 }
+    });
+    gsap.from('.manifesto__note', {
+      y: 40, opacity: 0, stagger: 0.15,
+      scrollTrigger: { trigger: '.manifesto__notes', start: 'top 85%' }
     });
   }
 
-  /* header border on scroll */
-  var header = document.getElementById("header");
-  if (header) {
-    var onScroll = function () {
-      header.classList.toggle("is-stuck", window.scrollY > 8);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  }
-
-  /* reveal on scroll */
-  var revealables = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window && revealables.length) {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-    );
-    for (var j = 0; j < revealables.length; j++) io.observe(revealables[j]);
-  } else {
-    for (var k = 0; k < revealables.length; k++) revealables[k].classList.add("in");
-  }
-
-  /* copy email */
-  var copyBtn = document.getElementById("copy");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", function () {
-      var email = "abdelrahmanabdallah135@gmail.com";
-      var dict = I18N[root.getAttribute("lang")] || I18N.ar;
-      var done = function () {
-        copyBtn.textContent = dict["contact.copied"];
-        setTimeout(function () {
-          copyBtn.textContent = dict["contact.copy"];
-        }, 1800);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(email).then(done, function () {});
-      } else {
-        var tmp = document.createElement("textarea");
-        tmp.value = email;
-        document.body.appendChild(tmp);
-        tmp.select();
-        try {
-          document.execCommand("copy");
-          done();
-        } catch (e) {}
-        document.body.removeChild(tmp);
+  /* ---------- marquee ---------- */
+  const marqueeTweens = [];
+  $$('.marquee__row').forEach((row, i) => {
+    const track = $('.marquee__track', row);
+    if (!track) return;
+    const dir = (i % 2 === 0 ? -1 : 1) * (RTL ? -1 : 1);
+    gsap.set(track, { xPercent: dir < 0 ? 0 : -50 });
+    marqueeTweens.push(gsap.to(track, {
+      xPercent: dir < 0 ? -50 : 0, duration: 26 + i * 6, ease: 'none', repeat: -1
+    }));
+  });
+  if (!reduce && marqueeTweens.length) {
+    ScrollTrigger.create({
+      onUpdate(self) {
+        const v = 1 + Math.min(Math.abs(self.getVelocity()) / 1800, 2.2);
+        marqueeTweens.forEach((t) => gsap.to(t, { timeScale: v, duration: 0.35, overwrite: true }));
       }
     });
   }
+
+  /* ---------- work carousel ---------- */
+  const track = $('#workTrack');
+  if (track) {
+    const items = $$('.work__item', track);
+    const dots = $$('.work__dot');
+    const now = $('#workNow');
+    const bar = $('#workBar');
+    let i = 0;
+    const sign = RTL ? 1 : -1;
+    const apply = () => {
+      const w = items[0].getBoundingClientRect().width;
+      gsap.to(track, { x: sign * i * w, duration: 0.9, ease: 'expo.out' });
+      items.forEach((it, n) => { it.toggleAttribute('inert', n !== i); it.setAttribute('aria-hidden', n !== i ? 'true' : 'false'); });
+      dots.forEach((d, n) => d.setAttribute('aria-current', n === i ? 'true' : 'false'));
+      if (now) now.textContent = String(i + 1).padStart(2, '0');
+      if (bar) gsap.to(bar, { scaleX: (i + 1) / items.length, duration: 0.6, ease: 'expo.out', transformOrigin: RTL ? 'right' : 'left' });
+      items.forEach((it, n) => {
+        if (n !== i) { const v = $('video', it); if (v && !v.paused) { v.pause(); v.removeAttribute('controls'); } }
+      });
+    };
+    const go = (n) => { i = (n + items.length) % items.length; apply(); };
+    $('#workNext') && $('#workNext').addEventListener('click', () => go(i + 1));
+    $('#workPrev') && $('#workPrev').addEventListener('click', () => go(i - 1));
+    dots.forEach((d, n) => d.addEventListener('click', () => go(n)));
+    let sx = null;
+    const vp = $('#workViewport');
+    vp && vp.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+    vp && vp.addEventListener('pointerup', (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 60) go(i + (dx > 0 ? (RTL ? 1 : -1) : (RTL ? -1 : 1)));
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(i + (RTL ? -1 : 1));
+      if (e.key === 'ArrowLeft') go(i + (RTL ? 1 : -1));
+    });
+    window.addEventListener('resize', () => { const w = items[0].getBoundingClientRect().width; gsap.set(track, { x: sign * i * w }); });
+    apply();
+    gsap.from('.work__item:first-child .work__frame', {
+      y: 70, opacity: 0, duration: 1.4,
+      scrollTrigger: { trigger: '.work', start: 'top 75%' }
+    });
+  }
+
+  /* ---------- videos ---------- */
+  $$('[data-video]').forEach((box) => {
+    const v = $('video', box);
+    const btn = $('.work__play', box);
+    if (!v || !btn) return;
+    btn.addEventListener('click', () => {
+      $$('video').forEach((o) => { if (o !== v && !o.paused) { o.pause(); o.removeAttribute('controls'); o.closest('[data-video]').classList.remove('is-playing'); } });
+      v.muted = false; v.setAttribute('controls', '');
+      box.classList.add('is-playing');
+      v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    });
+    v.addEventListener('ended', () => { box.classList.remove('is-playing'); v.removeAttribute('controls'); });
+  });
+
+  /* ---------- services: pointer glow + reveal ---------- */
+  $$('.slab__inner').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--sx', (((e.clientX - r.left) / r.width) * 100) + '%');
+      el.style.setProperty('--sy', (((e.clientY - r.top) / r.height) * 100) + '%');
+    });
+  });
+  gsap.from('.slab', {
+    y: 60, opacity: 0, duration: 1.2, stagger: 0.1,
+    scrollTrigger: { trigger: '.services__stack', start: 'top 80%' }
+  });
+
+  /* ---------- process: pinned step cross-fade ---------- */
+  const processPin = $('.process__pin');
+  const steps = $$('.process__step');
+  const ticks = $$('.process__tick');
+  if (processPin && steps.length && !reduce) {
+    const processSection = $('.process');
+    processSection && processSection.classList.add('is-pinned');
+    const rail = $('.process__rail');
+    let cur = 0;
+    const show = (n) => {
+      if (n === cur) return;
+      cur = n;
+      steps.forEach((s, k) => {
+        s.classList.toggle('is-active', k === n);
+        gsap.to(s, { opacity: k === n ? 1 : 0, y: k === n ? 0 : 18, duration: 0.5, ease: 'power2.out' });
+      });
+      ticks.forEach((t, k) => t.classList.toggle('data-active', k === n));
+      if (rail) rail.style.setProperty('--fill', String((n + 1) / steps.length));
+    };
+    steps.forEach((s, k) => { s.classList.toggle('is-active', k === 0); gsap.set(s, { opacity: k === 0 ? 1 : 0 }); });
+    ScrollTrigger.create({
+      trigger: '.process__pin',
+      start: 'top top',
+      end: () => '+=' + (window.innerHeight * 2.4),
+      pin: true,
+      scrub: 0.4,
+      onUpdate(self) {
+        const n = Math.min(steps.length - 1, Math.floor(self.progress * steps.length * 0.999));
+        show(n);
+      }
+    });
+    ticks.forEach((t, k) => t.addEventListener('click', () => {
+      const st = ScrollTrigger.getAll().find((s) => s.trigger === processPin);
+      if (!st) return;
+      const p = (k + 0.15) / steps.length;
+      scrollTo(st.start + (st.end - st.start) * p);
+    }));
+  }
+
+  /* ---------- ledger + faq + contact reveals ---------- */
+  gsap.from('.ledger__row', {
+    y: 40, opacity: 0, duration: 1, stagger: 0.09,
+    scrollTrigger: { trigger: '.ledger__list', start: 'top 82%' }
+  });
+  gsap.from('.faq__item', {
+    y: 30, opacity: 0, duration: 0.9, stagger: 0.07,
+    scrollTrigger: { trigger: '.faq__list', start: 'top 85%' }
+  });
+  gsap.from('.contact__reveal', {
+    y: 30, opacity: 0, duration: 1, stagger: 0.08,
+    scrollTrigger: { trigger: '.contact', start: 'top 70%' }
+  });
+  gsap.from('.contact__title', {
+    yPercent: 30, opacity: 0, duration: 1.3,
+    scrollTrigger: { trigger: '.contact', start: 'top 80%' }
+  });
+  $$('.faq__item').forEach((d) => {
+    d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      $$('.faq__item').forEach((o) => { if (o !== d) o.open = false; });
+      gsap.fromTo($('.faq__a', d), { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.5, ease: 'power2.out' });
+    });
+  });
+
+  /* ---------- nav behaviour ---------- */
+  const nav = $('#nav');
+  let lastY = 0;
+  const onScroll = (y) => {
+    nav && nav.classList.toggle('is-scrolled', y > 20);
+    nav && nav.classList.toggle('is-tucked', y > 400 && y > lastY);
+    lastY = y;
+  };
+  if (lenis) lenis.on('scroll', ({ scroll }) => onScroll(scroll));
+  else window.addEventListener('scroll', () => onScroll(window.scrollY), { passive: true });
+
+  /* ---------- menu sheet ---------- */
+  const menuBtn = $('#menuBtn');
+  const sheet = $('#menu-sheet');
+  function closeMenu() {
+    if (!sheet || !menuBtn) return;
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.setAttribute('inert', '');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('menu-open');
+    const b = $('.nav__burger', menuBtn); b && b.setAttribute('data-open', 'false');
+  }
+  menuBtn && menuBtn.addEventListener('click', () => {
+    const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+    if (open) {
+      sheet.classList.add('is-open');
+      sheet.removeAttribute('inert');
+      sheet.setAttribute('aria-hidden', 'false');
+      menuBtn.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('menu-open');
+      const b = $('.nav__burger', menuBtn); b && b.setAttribute('data-open', 'true');
+      gsap.from('.sheet__link span', { yPercent: 110, duration: 0.8, stagger: 0.06, ease: 'expo.out' });
+    } else closeMenu();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+  /* ---------- custom cursor ---------- */
+  const cur = $('#cursor');
+  if (cur && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const ring = $('.cursor__ring', cur), dot = $('.cursor__dot', cur), label = $('.cursor__label', cur);
+    const xTo = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3' });
+    const yTo = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3' });
+    const dxTo = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power2' });
+    const dyTo = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power2' });
+    window.addEventListener('pointermove', (e) => {
+      xTo(e.clientX); yTo(e.clientY); dxTo(e.clientX); dyTo(e.clientY);
+      const t = e.target.closest('[data-cursor]');
+      if (t) { label.textContent = t.getAttribute('data-cursor'); cur.classList.add('is-active'); }
+      else cur.classList.remove('is-active');
+    }, { passive: true });
+  }
+
+  /* ---------- clock + copy + misc ---------- */
+  const clock = $('#clock');
+  if (clock) {
+    const tick = () => {
+      try {
+        clock.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }).format(new Date());
+      } catch (e) { clock.textContent = ''; }
+    };
+    tick(); setInterval(tick, 20000);
+  }
+  const copyBtn = $('#copyMail');
+  copyBtn && copyBtn.addEventListener('click', async () => {
+    const mail = 'abdelrahmanabdallah135@gmail.com';
+    try { await navigator.clipboard.writeText(mail); } catch (e) {}
+    const old = copyBtn.textContent;
+    copyBtn.textContent = 'اتنسخ ✓';
+    setTimeout(() => { copyBtn.textContent = old; }, 1600);
+  });
+  const top = $('#toTop');
+  top && top.addEventListener('click', () => scrollTo(0));
+  const y = $('#year'); if (y) y.textContent = String(new Date().getFullYear());
+
+  /* refresh after fonts settle */
+  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+  window.addEventListener('load', () => ScrollTrigger.refresh());
 })();
