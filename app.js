@@ -164,6 +164,13 @@
       if (e.key === 'ArrowLeft') go(i + (isRTL() ? 1 : -1));
     });
     window.addEventListener('resize', () => { const w = items[0].getBoundingClientRect().width; gsap.set(track, { x: sign() * i * w }); });
+    document.addEventListener('dai:lang', () => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const w = items[0].getBoundingClientRect().width;
+        gsap.set(track, { x: sign() * i * w });
+        if (bar) gsap.set(bar, { transformOrigin: isRTL() ? 'right' : 'left' });
+      }));
+    });
     apply();
     gsap.from('.work__item:first-child .work__frame', {
       y: 70, opacity: 0, duration: 1.4,
