@@ -355,6 +355,7 @@
   let lastY = window.scrollY || 0, raf = 0, last = performance.now();
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const maxSwing = () => (window.innerWidth < 900 ? 0.13 : 0.6);
   const apply = () => { pivot.style.transform = 'rotate(' + (th * 57.2958).toFixed(3) + 'deg)'; };
 
   function tick(now) {
@@ -362,6 +363,8 @@
     if (!dragging) {
       const acc = -(9.81 / L) * Math.sin(th) - DAMP * w;
       w += acc * dt; th += w * dt;
+      const m = maxSwing();
+      if (Math.abs(th) > m) { th = Math.sign(th) * m; w *= -0.35; }
       if (Math.abs(th) < 0.0008 && Math.abs(w) < 0.0008) { th = 0; w = 0; }
     }
     apply();
@@ -392,7 +395,8 @@
   });
   card.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    th = clamp(dragStartTh + (e.clientX - dragStartX) * 0.0042, -0.85, 0.85);
+    const m = maxSwing();
+    th = clamp(dragStartTh + (e.clientX - dragStartX) * 0.0042, -m, m);
     apply();
   });
   const release = () => { if (dragging) { dragging = false; w = th * 0.6; } };
