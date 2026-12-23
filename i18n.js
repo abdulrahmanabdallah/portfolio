@@ -48,6 +48,7 @@
     "Seed El-Balad — سيد البلد": "Seed El-Balad",
     "كتالوج ١٢ منتج لبراند رنجة وفسيخ وبطارخ: ٦ فلاتر تصنيف، صفحات منتج بالمكوّنات والقيم الغذائية، بحث، ونسخة إنجليزية كاملة — والطلب عبر واتساب.": "A 12-product catalogue for a herring, fiseekh and bottarga brand: 6 category filters, product pages with ingredients and nutrition, search, a full English version, and ordering through WhatsApp.",
     "React / TypeScript / Vite": "React / TypeScript / Vite",
+    "HTML / CSS / JavaScript / RTL": "HTML / CSS / JavaScript / RTL",
     "شوريل": "Showreel",
     "شوريل DAi": "DAi showreel",
     "شوريل بيجمع شغل DAi: لقطات من المواقع والفيديوهات في مونتاج واحد، بحركة وانتقالات.": "A showreel collecting DAi work: shots from the sites and videos cut into one edit, with motion and transitions.",
