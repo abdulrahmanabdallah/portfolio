@@ -2113,3 +2113,21 @@ html[dir="rtl"] .marquee__track{animation-direction:reverse}
   [lang="ar"] .hero__name{font-size:clamp(2.2rem,14.2vw,4.6rem)}
   [lang="en"] .hero__name{font-size:clamp(1.7rem,10.9vw,3.9rem)}
 }
+
+/* ===================== hanging ID badge ===================== */
+.badge{position:absolute;inset-block-start:calc(var(--nav-h) - .5rem);inset-inline-end:clamp(1.5rem,6vw,6rem);width:13.5rem;height:36rem;z-index:6;display:none;pointer-events:none}
+@media (min-width:900px){.badge{display:block}}
+.badge__pivot{position:absolute;top:0;left:50%;width:0;height:0;transform-origin:50% 0;will-change:transform}
+.badge__strap{position:absolute;top:6px;left:50%;translate:-50% 0;width:16px;height:var(--strap,12.5rem);border-radius:3px;background:linear-gradient(180deg,#0a1c3f,#0049AF 55%,#003a8f);box-shadow:inset 0 0 0 1px #ffffff1a,0 6px 18px -8px #000}
+.badge__strap::after{content:"";position:absolute;inset:0;border-radius:3px;background:repeating-linear-gradient(180deg,#ffffff12 0 2px,#0000 2px 7px)}
+.badge__clip{position:absolute;top:calc(var(--strap,12.5rem) - 7px);left:50%;translate:-50% 0;width:36px;height:15px;border-radius:5px;background:linear-gradient(180deg,#dfe4f2,#98a1b8 55%,#6d7590);box-shadow:0 2px 6px #0009}
+.badge__card{position:absolute;top:calc(var(--strap,12.5rem) + 6px);left:50%;translate:-50% 0;width:13.5rem;padding:16px 14px 18px;border-radius:16px;display:grid;justify-items:center;gap:9px;background:linear-gradient(168deg,#131a2c,#0a0e18 62%);border:1px solid #2b3554;box-shadow:0 34px 70px -26px #000,inset 0 1px 0 #ffffff12;pointer-events:auto;cursor:grab}
+.badge__card:active{cursor:grabbing}
+.badge__hole{width:46px;height:7px;border-radius:4px;background:#05070d;box-shadow:inset 0 1px 3px #000,0 1px 0 #ffffff14}
+.badge__photo{width:5.6rem;height:5.6rem;border-radius:50%;object-fit:cover;border:1px solid #3b4770;box-shadow:0 10px 24px -14px #000}
+.badge__name{margin:0;font:700 1rem/1.25 var(--display);letter-spacing:0;text-align:center;color:var(--bone)}
+.badge__role{margin:0;font:600 .6rem/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--sodium)}
+[lang="ar"] .badge__role{letter-spacing:.02em;text-transform:none;font-size:.72rem}
+
+.badge__ring{position:absolute;top:0;left:50%;translate:-50% 0;width:22px;height:10px;border-radius:6px;border:2px solid #9aa4bd;border-bottom-color:transparent;box-shadow:0 1px 0 #ffffff10}
+.badge__strap{box-shadow:inset 0 0 0 1px #ffffff1f,0 8px 22px -12px #000}

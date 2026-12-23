@@ -341,3 +341,65 @@
   if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
   window.addEventListener('load', () => ScrollTrigger.refresh());
 })();
+
+/* ---------- hanging badge: pendulum with scroll momentum, pointer give, drag ---------- */
+(function () {
+  const badge = document.getElementById('badge');
+  const pivot = document.getElementById('badgePivot');
+  const card = badge && badge.querySelector('.badge__card');
+  if (!badge || !pivot || !card) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const L = 0.52;           // effective pendulum length (metres-ish), tuned to the strap
+  const DAMP = 1.05;        // settles in ~4s
+  let th = 0.14, w = 0, dragging = false, dragStartX = 0, dragStartTh = 0;
+  let lastY = window.scrollY || 0, raf = 0, last = performance.now();
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const apply = () => { pivot.style.transform = 'rotate(' + (th * 57.2958).toFixed(3) + 'deg)'; };
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!dragging) {
+      const acc = -(9.81 / L) * Math.sin(th) - DAMP * w;
+      w += acc * dt; th += w * dt;
+      if (Math.abs(th) < 0.0008 && Math.abs(w) < 0.0008) { th = 0; w = 0; }
+    }
+    apply();
+    raf = requestAnimationFrame(tick);
+  }
+
+  // scroll adds momentum, like the strap being pulled along
+  const onScroll = () => {
+    const y = window.scrollY || 0;
+    const d = y - lastY; lastY = y;
+    w += clamp(d * 0.00055, -0.55, 0.55);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // pointer nearby gives it a small push, without touching the type
+  window.addEventListener('pointermove', (e) => {
+    if (dragging) return;
+    const r = card.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dx = e.clientX - cx, dy = e.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 240) w += (dx > 0 ? 1 : -1) * 0.0016 * (1 - dist / 240);
+  }, { passive: true });
+
+  card.addEventListener('pointerdown', (e) => {
+    dragging = true; dragStartX = e.clientX; dragStartTh = th;
+    card.setPointerCapture(e.pointerId); w = 0;
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    th = clamp(dragStartTh + (e.clientX - dragStartX) * 0.0042, -0.85, 0.85);
+    apply();
+  });
+  const release = () => { if (dragging) { dragging = false; w = th * 0.6; } };
+  card.addEventListener('pointerup', release);
+  card.addEventListener('pointercancel', release);
+
+  if (reduceMotion) { th = 0; apply(); return; }
+  w = 0.42;                       // it swings in once on load, then settles
+  raf = requestAnimationFrame(tick);
+})();
