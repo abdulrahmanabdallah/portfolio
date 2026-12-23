@@ -46,7 +46,7 @@
     "موقع صفحة واحدة لبراند DAi: الخدمات، الأعمال، والتواصل — عربي RTL وبسرعة تحميل عالية.": "A one-page site for the DAi brand: services, work and contact — Arabic RTL, quick to load.",
     "موقع منتجات": "Product site",
     "Seed El-Balad — سيد البلد": "Seed El-Balad",
-    "كتالوج ١٢ منتج لبراند رنجة وفسيخ وبطارخ: ٦ فلاتر تصنيف، صفحات منتج بالمكوّنات والقيم الغذائية، بحث، ونسخة إنجليزية كاملة — والطلب عبر واتساب.": "A 12-product catalogue for a herring, fiseekh and bottarga brand: 6 category filters, product pages with ingredients and nutrition, search, a full English version, and ordering through WhatsApp.",
+    "كتالوج ١٤ منتج لبراند رنجة وفسيخ وبطارخ: ٦ فلاتر تصنيف، صفحات منتج بالمكوّنات والقيم الغذائية، بحث، ونسخة إنجليزية كاملة — والطلب عبر واتساب.": "A 14-product catalogue for a herring, fiseekh and bottarga brand: 6 category filters, product pages with ingredients and nutrition, search, a full English version, and ordering through WhatsApp.",
     "React / TypeScript / Vite": "React / TypeScript / Vite",
     "HTML / CSS / JavaScript / RTL": "HTML / CSS / JavaScript / RTL",
     "شوريل": "Showreel",
