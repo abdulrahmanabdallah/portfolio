@@ -168,6 +168,17 @@
     en: "Abdulrahman Abdullah: programmer and Technical Lead. Websites and online stores, media buying, and video and motion under the DAi brand."
   };
 
+  // Two layers of coverage, so a rewrite by anything outside the page (a browser
+  // translator, an extension) can still be corrected: per-element records for every
+  // element that holds nothing but text, and a node map for mixed content.
+  const recs = [];
+  document.querySelectorAll('body *').forEach((el) => {
+    if (el.childElementCount > 0) return;
+    if (el.closest('.w')) return;
+    const raw = el.textContent;
+    const key = raw.trim();
+    if (key && EN[key]) recs.push({ el, ar: raw, en: raw.replace(key, EN[key]) });
+  });
   const originals = new Map();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
   let n;
@@ -186,6 +197,10 @@
     document.title = TITLES[lang];
     const md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', DESC[lang]);
+    recs.forEach((r) => {
+      const want = en ? r.en : r.ar;
+      if (r.el.textContent !== want) r.el.textContent = want;
+    });
     originals.forEach((ar, node) => {
       const key = ar.trim();
       if (!document.body.contains(node)) return;
