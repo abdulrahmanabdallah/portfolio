@@ -2043,3 +2043,6 @@ html[dir="rtl"] .marquee__track{animation-direction:reverse}
 
 /* Arabic hero lines: no per-character splitting (breaks the cursive joins) */
 [dir="rtl"] .hero__line{overflow:clip;display:block}
+
+/* EN toggle is wired next; keep the control out of the UI until its dictionary ships */
+.nav__lang{display:none}
