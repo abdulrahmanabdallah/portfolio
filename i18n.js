@@ -180,6 +180,7 @@
 
   function apply(lang) {
     const en = lang === 'en';
+    document.documentElement.setAttribute('data-lang', lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = en ? 'ltr' : 'rtl';
     document.title = TITLES[lang];
@@ -204,8 +205,41 @@
   const saved = (function () { try { return localStorage.getItem('dai-lang'); } catch (e) { return null; } })();
   const q = new URLSearchParams(location.search).get('lang');
   let lang = q === 'en' || q === 'ar' ? q : (saved === 'en' ? 'en' : 'ar');
+  // Which language is actually on screen? Read the DOM, never a stored flag.
+  const PROBE = '.nav__link';
+  const PROBE_AR = 'الشغل', PROBE_EN = 'Work';
+  function renderedLang() {
+    const t = (document.querySelector(PROBE) || {}).textContent;
+    const v = t ? t.trim() : '';
+    if (v === PROBE_AR) return 'ar';
+    if (v === PROBE_EN) return 'en';
+    return document.documentElement.lang === 'en' ? 'en' : 'ar';
+  }
+  function syncLabel() {
+    const b = document.getElementById('langBtn');
+    if (!b) return;
+    const span = b.querySelector('span') || b;
+    const shown = renderedLang();
+    span.textContent = shown === 'en' ? 'عربي' : 'EN';
+    b.setAttribute('aria-label', shown === 'en' ? 'التبديل للعربية' : 'Switch to English');
+  }
   const btn = document.getElementById('langBtn');
-  if (btn) btn.addEventListener('click', () => { lang = document.documentElement.lang === 'en' ? 'ar' : 'en'; apply(lang); });
+  if (btn) btn.addEventListener('click', () => {
+    const shown = renderedLang();
+    lang = shown === 'en' ? 'ar' : 'en';
+    apply(lang);
+    syncLabel();
+  });
+  // If something outside our control rewrites the page (a browser translator does exactly this),
+  // the label and the content must never disagree: re-assert the intended language.
+  function guard() {
+    if (renderedLang() !== document.documentElement.getAttribute('data-lang')) {
+      apply(document.documentElement.getAttribute('data-lang') || 'ar');
+    }
+    syncLabel();
+  }
+  window.addEventListener('pageshow', () => setTimeout(guard, 400));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(guard, 400); });
   if (lang === 'en') apply('en');
   window.__daiSetLang = apply;
 })();
